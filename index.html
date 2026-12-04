@@ -430,6 +430,20 @@ input[type=checkbox]{min-width:24px;min-height:24px}
 #splash svg{width:84px;height:84px;animation:splin .5s var(--ease) both}
 @keyframes spl{to{opacity:0;visibility:hidden}}@keyframes splin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
+/* ===== v24: بطاقة البداية والشاشات الفاضية ===== */
+.wel{text-align:center;padding:22px 18px;margin:8px 0 12px}.wel h2{margin:6px 0 4px}.wel p{margin:0 0 14px}
+.wem{width:56px;height:56px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:28px;background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.wel .lnk{display:block;margin:6px auto 0}
+.empty button{margin:2px}
+/* ===== v25: قفل التطبيق ===== */
+#lk{position:fixed;inset:0;z-index:300;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}
+.lkw{width:min(320px,100%);text-align:center}.lki{font-size:34px;margin-bottom:6px}.lkw .g{display:block;width:100%;margin-top:8px}
+.pdt b{font-size:var(--fs-lg)}.pds{min-height:1.4em;margin-top:2px}
+.pdd{display:flex;gap:14px;justify-content:center;margin:18px 0 8px;direction:ltr}.pdd i{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);transition:background .12s}.pdd i.on{background:var(--accent)}
+.pdd.shk{animation:shk .35s}@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pdm{min-height:1.5em;color:var(--danger);font-size:var(--fs-sm)}
+.pdk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr;margin:6px auto 10px;max-width:280px}.pdk button{width:64px;margin:0 auto;height:64px;min-height:64px;font-size:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:0}
+@media(prefers-reduced-motion:reduce){.pdd.shk{animation:none}}
 </style></head><body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="var(--accent)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="256" cy="256" r="168" stroke="#fff" stroke-opacity=".28" stroke-width="44"/><path d="M256 88a168 168 0 1 1-145.5 252" stroke="#fff" stroke-width="44"/><path d="M180 262l52 52 104-112" stroke="#fff" stroke-width="48"/></g></svg></div>
 <div id="app"></div>
@@ -1051,9 +1065,12 @@ function nudge(d){const e=S.exams.filter(y=>diff(y.d,d.t)>=0).sort((a,b)=>a.d<b.
  if(e&&diff(e.d,d.t)<=14){const n=diff(e.d,d.t);return `<button class="nudge" data-a="exl"><span>${ICN.exam}</span><b>${esc(e.n)}</b><span class="mu">${n?L('بعد '+dayW(n),'in '+dayW(n)):L('اليوم','Today')}</span></button>`}
  if(d.late.length>1)return `<button class="nudge" data-a="fra"><span>${ICN.repeat}</span><b>${L('عندك '+d.late.length+' مراجعات متأخرة','You have '+d.late.length+' overdue reviews')}</b></button>`;return ''}
 const hczR=()=>{const e=$('#hczl');if(e)e.innerHTML=homeRows()};
+const isNew=()=>!S.subjects.length&&!Object.keys(S.logs||{}).length&&!S.set.wel;
+const welcome=()=>isNew()?`<section class="card wel"><div class="wem" aria-hidden="true">👋</div><h2>${L('أهلًا بك','Welcome')}</h2><p class="mu">${L('خطوة واحدة تكفي لتبدأ. تقدر تغيّر كل شيء لاحقًا.','One step is enough to begin. You can change everything later.')}</p><button class="pri fab" data-a="wst">${L('ابدأ من هنا','Start here')}</button><button class="lnk" data-a="wx">${L('لاحقًا','Later')}</button></section>`:'';
+function wstart(){sheet(`<h3 style="margin-top:0">${L('من وين تحب تبدأ؟','Where would you like to start?')}</h3><div class="list">${li('data-a="wgo" data-w="h"','plus',L('عادة يومية','A daily habit'),L('مثل شرب الماء أو النوم','Like water or sleep'))}${li('data-a="wgo" data-w="l"','lib',L('من مكتبة العادات','From the habit library'),L('عادات جاهزة بنقرة','Ready-made habits'))}${li('data-a="wgo" data-w="s"','study',L('مادة دراسية','A study subject'),L('وأضف محاضراتك','Then add lectures'))}</div>`)}
 function pHome(){const d=todayData(),ord=homeOrder(),F={focus:()=>focusCard(d),prog:()=>progressCard(d),quick:()=>quick(),plan:()=>planBlock(d),rev:()=>d.due.length||d.mist.length?reviewsBlock(d):'',extra:()=>extras(d)},col=ks=>ks.filter(homeOn).sort((x,y)=>ord.indexOf(x)-ord.indexOf(y)).map(k=>{const h=F[k]();return h?`<div style="order:${ord.indexOf(k)}">${h}</div>`:''}).join('');
  const mo=!!S.set.hmo,more=['quick','extra'].filter(homeOn);
- return header()+nudge(d)+`<div class="cols"><div>${col(['focus','plan'])}</div><div>${col(['prog','rev'])}</div></div>`+bkBanner()
+ return header()+welcome()+nudge(d)+`<div class="cols"><div>${col(['focus','plan'])}</div><div>${col(['prog','rev'])}</div></div>`+bkBanner()
   +(more.length?`<button class="morebar" data-a="hmore" aria-expanded="${mo}"><b>${L('المزيد من اليوم','More for today')}</b><span class="chev ${mo?'up':''}">${ICN.chev}</span></button>${mo?`<div class="morebox">${col(more)}</div>`:''}`:'')
   +`<button class="lnk hcz" data-a="hcz">${L('تخصيص الصفحة','Customize this page')}</button>`}
 /* ===== تخصيص يومي: ابنِ يومك ===== */
@@ -1613,7 +1630,7 @@ function pSet(){const st=S.set,en=st.lang=='en',P=S.prof||{},av={e:'🙂',bg:'#c
  ${grp('me',L('التخصيص','Personalization'),L('الصفحة الرئيسية والحوافز والصوت','Home, motivation, sound'),`<div class="card"><div class="mu" style="margin-bottom:6px">${L('اختر ما يظهر ورتّبه.','Choose what shows and reorder it.')}</div>${hr}</div><div class="card">${row(L('نظام النقاط (XP)','XP system'),L('ثانوي، والإنجاز الحقيقي هو الأهم','Secondary to real progress'),st.xp!==false,'xp')}${row(L('القصاصات عند الإنجاز','Confetti'),'',st.cf!==false,'cf')}${row(L('الصوت','Sound'),'',st.snd!==false,'snd')}</div>`)}
  ${grp('study',L('الدراسة','Study'),L('فواصل المراجعة وبداية الأسبوع','Review intervals, week start'),`<div class="card"><b>${L('فواصل المراجعة (أيام)','Review intervals (days)')}</b><div class="mu">${L('تُضرب بحسب تقييم الفهم','Scaled by your rating')}</div><input id="iv" value="${st.iv.join(',')}"><button data-a="saveIv">${L('حفظ','Save')}</button><b>${L('بداية الأسبوع','Week starts on')}</b>${chips('ws',[[6,L('السبت','Sat')],[0,L('الأحد','Sun')],[1,L('الإثنين','Mon')]],w)}</div>`)}
  ${grp('data',L('بياناتي','My data'),l?L('آخر نسخة: ','Last backup: ')+fmt(l,{day:'numeric',month:'long'}):L('لم تحفظ نسخة بعد','No backup yet'),`<div class="card"><b>${L('نسخة احتياطية','Backup')}</b><div class="mu">${l?L('آخر نسخة: ','Last backup: ')+fmt(l,{day:'numeric',month:'long'}):L('لم تحفظ نسخة بعد','No backup yet')}</div><button class="pri fab" data-a="bk">${L('حفظ ملف النسخة','Save backup file')}</button><div class="row" style="margin-top:8px"><button class="g" data-a="imp">${L('استيراد نسخة','Import backup')}</button></div><button class="fab" data-a="mv">${L('نقل بياناتي من نسخة أو جهاز آخر','Move my data from another copy')}</button></div>${snapsCard()}${sgAdv(`<div class="card"><div class="row" style="margin-top:8px"><button class="g" data-a="exp">${L('تصدير كنص','Export as text')}</button></div><div class="row" style="margin-top:8px"><button class="g" data-a="csv" data-v="h">${L('CSV العادات','Habits CSV')}</button><button class="g" data-a="csv" data-v="s">${L('CSV الدراسة','Study CSV')}</button></div><button class="fab" data-a="ics">${L('إضافة الامتحانات والمراجعات إلى التقويم','Add exams & reviews to calendar')}</button></div>`)}`)}
- ${grp('app',L('التطبيق','App'),L('التثبيت والجولة والحذف','Install, tour, delete'),`${installCard()}<div class="card"><button class="g" data-a="obr">${L('إعادة جولة البداية','Replay the welcome tour')}</button><div class="mu" style="margin:6px 0 10px">${L('تضيف اقتراحات جديدة دون حذف بياناتك.','Adds suggestions without deleting your data.')}</div><button class="g" data-a="rst" style="color:var(--danger)">${L('حذف كل البيانات','Delete all data')}</button></div>`)}`}
+ ${grp('app',L('التطبيق','App'),L('التثبيت والجولة والحذف','Install, tour, delete'),`<div class="card"><button class="g" data-a="cmdk">${L('بحث وأوامر سريعة','Search & quick commands')}</button><div class="mu" style="margin-top:6px">${L('على الكمبيوتر: Ctrl + K','On a computer: Ctrl + K')}</div></div>${installCard()}${lockCard()}<div class="card"><button class="g" data-a="obr">${L('إعادة جولة البداية','Replay the welcome tour')}</button><div class="mu" style="margin:6px 0 10px">${L('تضيف اقتراحات جديدة دون حذف بياناتك.','Adds suggestions without deleting your data.')}</div><button class="g" data-a="rst" style="color:var(--danger)">${L('حذف كل البيانات','Delete all data')}</button></div>`)}`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k,st=S.set;
  if(a=='hm'){st.hm=st.hm||{};st.hm[k]=st.hm[k]===false;save();render();hczR()}
  else if(a=='hmv'){const o=homeOrder(),i=o.indexOf(k),j=i+ +b.dataset.v;if(i>0&&j>=1&&j<o.length){[o[i],o[j]]=[o[j],o[i]];st.ho=o.slice(1);save();render();hczR()}}
@@ -1621,6 +1638,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='sg'){V.sg=V.sg==k?null:k;render()}
  else if(a=='sga'){V.sgadv=!V.sgadv;render()}
  else if(a=='hmore'){st.hmo=!st.hmo;save();render()}
+ else if(a=='lkon')lkSetup(false);else if(a=='lkchg')lkAsk(L('تغيير الرقم','Change PIN'),()=>lkSetup(true));else if(a=='lkoff')lkAsk(L('إيقاف القفل','Turn off lock'),()=>{LK.put(null);close();render();toast(L('تم إيقاف القفل','Lock is off'))});else if(a=='lknow')lkShow();else if(a=='lkauto'){const o=LK.get();if(o){o.a=+b.dataset.v;LK.put(o);render()}}
+ else if(a=='cmdk')cpOpen();else if(a=='cpk'){const x=CP[+b.dataset.i];if(x){close();setTimeout(x.f,220)}}
+ else if(a=='wst')wstart();else if(a=='wx'){st.wel=1;save();render()}
+ else if(a=='wgo'){close();const w=b.dataset.w;setTimeout(()=>{if(w=='h')editH();else if(w=='l')lib();else editS()},200)}
  else if(a=='hcz'){V.hcz=true;sheet(`<h3>${L('تخصيص الصفحة الرئيسية','Customize Home')}</h3><div class="mu" style="margin-bottom:8px">${L('رتّب الأقسام أو أخفِ ما لا تحتاجه. يُحفظ فورًا.','Reorder or hide sections. Saved instantly.')}</div><div class="card" id="hczl">${homeRows()}</div><button class="pri fab" data-a="close">${L('تم','Done')}</button>`)}
  else if(a=='dn'){st.dn=!st.dn;applyDn();save();render()}
  else if(a=='obr'){const P=S.prof||{};try{localStorage.removeItem(OBK)}catch(x){}OB={...OB0,replay:1,n:P.n||'',av:(P.av||{}).e||'🙂'};obOpen()}});
@@ -1707,6 +1728,68 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='updno'){const u=$('#upd');if(u)u.remove()}});
 /* اختصارات أيقونة التطبيق */
 function goShortcut(){const go=new URLSearchParams(location.search).get('go');if(!go)return;history.replaceState(null,'',location.pathname);if($('#ob'))return;if(go=='plan')pbOpen();else if(go=='focus')pomo()}
+/* ===== قفل التطبيق (رقم سري) =====
+   يُحفظ بمفتاح مستقل خارج البيانات والنسخ الاحتياطية. هو حاجز خصوصية وليس تشفيرًا. */
+const LKK=K+'_lock';
+const LK={
+ get(){try{return JSON.parse(localStorage.getItem(LKK))||null}catch(e){return null}},
+ put(o){try{o?localStorage.setItem(LKK,JSON.stringify(o)):localStorage.removeItem(LKK)}catch(e){}},
+ ok:!!(window.crypto&&crypto.subtle),
+ on(){const o=LK.get();return!!(o&&o.h)},
+ async hash(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:150000},k,256);return btoa(String.fromCharCode(...new Uint8Array(b)))},
+ async set(pin,auto){const s=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));LK.put({s,h:await LK.hash(pin,s),a:auto,f:0,u:0})},
+ async check(pin){const o=LK.get();if(!o)return{ok:true};const now=Date.now();if(o.u>now)return{ok:false,wait:Math.ceil((o.u-now)/1000)};
+  if(await LK.hash(pin,o.s)===o.h){o.f=0;o.u=0;LK.put(o);return{ok:true}}
+  o.f=(o.f||0)+1;if(o.f>=5)o.u=now+Math.min(600,30*2**(o.f-5))*1000;LK.put(o);return{ok:false,left:Math.max(0,5-o.f),wait:o.u>now?Math.ceil((o.u-now)/1000):0}}
+};
+function pinpad(box,o){let v='',busy=false;
+ box.innerHTML=`<div class="pdt"><b>${o.t}</b><div class="mu pds">${o.s||''}</div></div><div class="pdd" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="pdm" role="status" aria-live="polite"></div><div class="pdk">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(x=>x===''?'<span></span>':`<button type="button" data-k="${x}" aria-label="${x==='⌫'?L('حذف','Delete'):x}">${x}</button>`).join('')}</div>`;
+ const dots=()=>box.querySelectorAll('.pdd i').forEach((d,i)=>d.classList.toggle('on',i<v.length)),
+ press=async k=>{if(busy)return;if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;dots();
+  if(v.length==4){busy=true;const r=await o.done(v);v='';busy=false;if(!box.isConnected)return;dots();if(r&&r.m){box.querySelector('.pdm').textContent=r.m;if(r.shake){const d=box.querySelector('.pdd');d.classList.remove('shk');void d.offsetWidth;d.classList.add('shk')}}}};
+ box.onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)};
+ box._key=e=>{if(/^\d$/.test(e.key)){press(e.key);e.preventDefault()}else if(e.key=='Backspace')press('⌫')};
+ if(o.m)box.querySelector('.pdm').textContent=o.m}
+document.addEventListener('keydown',e=>{const b=$('#lk .padbox')||$('#sh .padbox');if(b&&b._key&&!e.ctrlKey&&!e.metaKey)b._key(e)});
+const lkBad=r=>({shake:1,m:r.wait?L('محاولات كثيرة. انتظر '+r.wait+' ثانية','Too many tries. Wait '+r.wait+'s'):L('الرقم غير صحيح','Wrong PIN')+(r.left?' · '+L('تبقّى '+r.left,r.left+' left'):'')});
+function lkHide(){const e=$('#lk');if(e)e.remove();const a=$('#app');a.inert=false;a.removeAttribute('aria-hidden')}
+function lkShow(){if($('#lk')||!LK.on())return;const ov=$('#ov');if(ov&&ov.classList.contains('on'))close();
+ const el=document.createElement('div');el.id='lk';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',L('التطبيق مقفل','App locked'));
+ el.innerHTML=`<div class="lkw"><div class="lki" aria-hidden="true">🔒</div><div class="padbox"></div><button class="lnk" data-lk="forgot">${L('نسيت الرقم؟','Forgot PIN?')}</button></div>`;
+ document.body.appendChild(el);const a=$('#app');a.inert=true;a.setAttribute('aria-hidden','true');
+ const main=()=>pinpad(el.querySelector('.padbox'),{t:L('أدخل الرقم السري','Enter your PIN'),done:async p=>{const r=await LK.check(p);if(r.ok){lkHide();return}return lkBad(r)}});
+ main();
+ el.querySelector('[data-lk=forgot]').onclick=()=>{el.querySelector('.lkw').innerHTML=`<div class="lki" aria-hidden="true">⚠️</div><b>${L('لا يمكن استرجاع الرقم','The PIN cannot be recovered')}</b><p class="mu">${L('الحل الوحيد حذف بيانات التطبيق من هذا الجهاز، بما فيها اللقطات الداخلية، ثم استعادتها من ملف نسخة احتياطية احتفظت به.','The only way is to erase the app data on this device, including internal snapshots, then restore from a backup file you kept.')}</p><button class="g" data-lk="no">${L('رجوع','Back')}</button><button class="g" data-lk="wipe" style="color:var(--danger)">${L('حذف البيانات وفتح القفل','Erase data and unlock')}</button>`;
+  el.querySelector('[data-lk=no]').onclick=()=>{lkHide();lkShow()};
+  el.querySelector('[data-lk=wipe]').onclick=()=>{DS.lock=true;try{Object.keys(localStorage).filter(k=>k.startsWith(K)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}}}
+let lkHid=0;
+document.addEventListener('visibilitychange',()=>{if(!LK.on())return;if(document.hidden)lkHid=Date.now();else{const o=LK.get(),m=o.a==null?1:o.a;if(lkHid&&Date.now()-lkHid>=m*60000)lkShow();lkHid=0}});
+function lkAsk(t,then){sheet(`<h3 style="margin-top:0">${t}</h3><div class="padbox"></div>`);pinpad($('#sh .padbox'),{t:L('الرقم الحالي','Current PIN'),done:async p=>{const r=await LK.check(p);if(r.ok){then();return}return lkBad(r)}})}
+function lkSetup(change,note){let first=null;const box=()=>$('#sh .padbox');
+ sheet(`<h3 style="margin-top:0">${change?L('تغيير الرقم','Change PIN'):L('تفعيل القفل','Turn on lock')}</h3><div class="padbox"></div>`);
+ const s1=m=>pinpad(box(),{t:L('اختر رقمًا من 4 أرقام','Choose a 4-digit PIN'),s:L('لا يمكن استرجاعه إن نسيته','It cannot be recovered if forgotten'),m,done:async p=>{first=p;s2()}}),
+ s2=()=>pinpad(box(),{t:L('أعد كتابة الرقم','Repeat the PIN'),done:async p=>{if(p!==first){first=null;s1(L('الرقمان غير متطابقين. حاول مرة ثانية.','PINs do not match. Try again.'));return}
+  const o=LK.get();await LK.set(p,o&&o.a!=null?o.a:1);close();render();toast(change?L('تم تغيير الرقم ✓','PIN changed ✓'):L('تم تفعيل القفل ✓','Lock is on ✓'))}});
+ s1()}
+const lockCard=()=>{const on=LK.on(),o=LK.get()||{},a=o.a==null?1:o.a;
+ if(!LK.ok)return`<div class="card"><b>${L('قفل التطبيق','App lock')}</b><div class="mu" style="margin-top:4px">${L('القفل يحتاج فتح التطبيق من رابطه الآمن (https).','The lock needs the app opened from its secure (https) link.')}</div></div>`;
+ return`<div class="card"><b>${L('قفل التطبيق','App lock')}</b><div class="mu" style="margin:4px 0 10px">${on?L('التطبيق محمي برقم سري.','Protected by a PIN.'):L('رقم سري من 4 أرقام يبعد الفضوليين. هو لا يشفّر بياناتك.','A 4-digit PIN keeps casual eyes out. It does not encrypt your data.')}</div>${on?`<div class="mu" style="margin-bottom:6px">${L('يقفل بعد ترك التطبيق','Locks after leaving')}</div><div class="chips" style="flex-wrap:wrap">${[[0,L('فورًا','At once')],[1,L('دقيقة','1 min')],[5,L('5 دقائق','5 min')],[15,L('15 دقيقة','15 min')]].map(x=>`<button class="${a==x[0]?'on':''}" data-a="lkauto" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><button class="g" data-a="lknow">${L('اقفل الآن','Lock now')}</button><button class="g" data-a="lkchg">${L('تغيير الرقم','Change PIN')}</button><button class="g" data-a="lkoff" style="color:var(--danger)">${L('إيقاف القفل','Turn off lock')}</button>`:`<button class="pri g" data-a="lkon">${L('تفعيل القفل','Turn on lock')}</button>`}</div>`};
+lkShow();
+/* ===== بحث وأوامر سريعة (Ctrl/⌘ + K) ===== */
+let CP=[];
+function cpItems(q){q=q.trim().toLowerCase();const hit=s=>!q||String(s).toLowerCase().includes(q),
+ T_=[['home',L('الرئيسية','Home')],['habits',L('العادات','Habits')],['study',L('الدراسة','Study')],['cal',L('التقويم','Calendar')],['stats',L('التحليلات','Analytics')],['set',L('الإعدادات','Settings')]],
+ cmds=[...T_.map(x=>[L('اذهب إلى ','Go to ')+x[1],()=>{V.tab=x[0];V.sub=null;render();scrollTo(0,0)},'→']),[L('عادة جديدة','New habit'),()=>editH(),'＋'],[L('مادة جديدة','New subject'),()=>editS(),'＋'],[L('ابنِ يومك','Plan your day'),()=>pbOpen(),'▦'],[L('مؤقت التركيز','Focus timer'),()=>pomo(),'⏱']];
+ if(LK.on())cmds.push([L('اقفل التطبيق','Lock app'),()=>lkShow(),'🔒']);
+ const r=cmds.filter(x=>hit(x[0])).map(x=>({t:x[0],f:x[1],i:x[2]}));
+ if(q){S.habits.filter(h=>hit(h.name)).slice(0,5).forEach(h=>r.push({t:h.name,i:h.icon||'🌱',f:()=>{V.tab='habits';V.sub=null;render()}}));
+  S.subjects.filter(s=>hit(s.name)).slice(0,5).forEach(s=>r.push({t:s.name,i:s.icon||'📚',f:()=>{V.tab='study';V.sub=s.id;V.lec=null;render()}}));
+  allL().filter(x=>hit(x.l.name)).slice(0,8).forEach(x=>r.push({t:x.l.name,s:x.s.name,i:'📄',f:()=>{V.tab='study';V.sub=x.s.id;V.lec=null;render();lecPanel(x.s.id,x.l.id)}}))}
+ return r.slice(0,12)}
+function cpDraw(q){CP=cpItems(q);$('#cpl').innerHTML=CP.length?CP.map((x,i)=>`<button class="li" data-a="cpk" data-i="${i}"><span class="em ac">${esc(x.i)}</span><span class="g"><b>${esc(x.t)}</b>${x.s?`<span class="mu">${esc(x.s)}</span>`:''}</span></button>`).join(''):`<div class="mu" style="padding:12px">${L('لا نتائج.','No results.')}</div>`}
+function cpOpen(){sheet(`<h3 style="margin-top:0">${L('بحث وأوامر','Search & commands')}</h3><input id="cpq" class="obi" type="search" autocomplete="off" placeholder="${L('اكتب أمرًا أو اسم عادة أو مادة أو محاضرة','Type a command, habit, subject or lecture')}" aria-label="${L('بحث','Search')}"><div id="cpl" class="list"></div>`);
+ cpDraw('');const i=$('#cpq');i.oninput=()=>cpDraw(i.value);i.onkeydown=e=>{if(e.key=='Enter'){const f=$('#cpl [data-a=cpk]');if(f)f.click()}};setTimeout(()=>i.focus(),60)}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'){e.preventDefault();if($('#lk')||$('#ob'))return;cpOpen()}});
 DS.booted=true;
 setTimeout(()=>{const e=$('#splash');if(e)e.remove()},900);
 swStart();goShortcut();
