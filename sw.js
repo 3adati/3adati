@@ -1,5 +1,5 @@
 /* عامل الخدمة: يحفظ التطبيق ليعمل بدون إنترنت. بياناتك لا تمر من هنا */
-const VERSION='6d48aa42634a',CACHE='habits-'+VERSION;
+const VERSION='f627fa64bbd0',CACHE='habits-'+VERSION;
 const ASSETS=['./','manifest.webmanifest','icon-192.png','icon-512.png','maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data=='skipWaiting')self.skipWaiting()});
